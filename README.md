@@ -31,6 +31,7 @@ The project goes from **conceptual modelling** (entities, attribute types, cardi
 
 | Relationship | Cardinality | Participation |
 |--------------|:-----------:|---------------|
+| Patient – Phone | 1 : N | Both *total* (every patient has at least one contact number) |
 | Patient – Reservation | 1 : N | Patient *partial* (may never book) · Reservation *total* |
 | Reservation – Medical_Record | 1 : 1 | Reservation *partial* (only completed visits) · Record *total* |
 | Practice_Schedule – Reservation | 1 : N | Schedule *partial* (a slot can be empty) · Reservation *total* |
@@ -54,7 +55,7 @@ The full justification for each choice (in Bahasa Indonesia) is in [`docs/Assess
 
 ### Implementation highlights
 
-- **Circular foreign key.** Doctor references Department and Department references Doctor (head). The `head_ID` constraint is added afterwards with `ALTER TABLE`, and the seed script inserts departments, then doctors, then assigns heads.
+- **Circular foreign key.** Doctor references Department and Department references Doctor (head). The `head_ID` constraint is added afterwards with `ALTER TABLE`, and the seed script inserts departments, then doctors, then assigns heads. In the ERD every department must have a head (`head_ID` NOT NULL); in SQL the column is nullable only so this two-step insert can work.
 - **Derived attribute.** `age` is never stored; the `v_patient` view computes it with `TIMESTAMPDIFF(YEAR, date_of_birth, CURDATE())`, so it is always correct.
 - **Integrity rules as constraints.**
   - a doctor cannot refer to themselves: `CHECK (referring_doctor_ID <> referred_doctor_ID)`
